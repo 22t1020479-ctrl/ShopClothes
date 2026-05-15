@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ShopApi.Application/ShopApi.Application.csproj" />
+  <Project Path="ShopApi.Domain/ShopApi.Domain.csproj" />
+  <Project Path="ShopApi.Infrastructure/ShopApi.Infrastructure.csproj" />
+  <Project Path="TheMuseShopApp/ShopApi.WebApi.csproj" />
+</Solution>
