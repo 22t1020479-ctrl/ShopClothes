@@ -1,6 +1,0 @@
-@TheMuseShopApp_HostAddress = http://localhost:5014
-
-GET {{TheMuseShopApp_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
