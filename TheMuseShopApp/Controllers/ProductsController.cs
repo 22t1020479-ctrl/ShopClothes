@@ -4,7 +4,6 @@ using ShopApi.Domain.Entities;
 using ShopApi.Domain.Interfaces;
 
 [Route("api/[controller]")]
-[Authorize]
 [ApiController]
 public class ProductsController : ControllerBase
 {

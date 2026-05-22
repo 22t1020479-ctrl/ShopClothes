@@ -1,32 +1,28 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
 using ShopApi.Domain.Entities;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
+
+namespace ShopApi.WebApi.Controllers; // Đã bao bọc namespace tránh lỗi Duplicate toàn cục
 
 [Route("api/[controller]")]
 [ApiController]
-public class AuthController : ControllerBase
+// Sử dụng Primary Constructor để tiêm cả UserManager và DbContext trực tiếp, code cực gọn sạch
+public class AuthController(UserManager<ApplicationUser> userManager) : ControllerBase
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IConfiguration _configuration;
-
-    public AuthController(UserManager<ApplicationUser> userManager, IConfiguration configuration)
-    {
-        _userManager = userManager;
-        _configuration = configuration;
-    }
+    private readonly UserManager<ApplicationUser> _userManager = userManager;
 
     /// <summary>
     /// Đăng ký tài khoản người dùng mới
     /// </summary>
-    /// <param name="model">Thông tin đăng ký (Email, Password, FullName...)</param>
-    /// <returns>Thông báo thành công hoặc danh sách lỗi nếu đăng ký thất bại</returns>
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterModel model)
     {
+        if (string.IsNullOrEmpty(model.Email) || string.IsNullOrEmpty(model.Password))
+        {
+            return BadRequest("Vui lòng nhập đầy đủ Email và Mật khẩu.");
+        }
+
         var user = new ApplicationUser
         {
             UserName = model.Email,
@@ -37,57 +33,53 @@ public class AuthController : ControllerBase
             PhoneNumber = model.Phone
         };
 
+        // Identity tự động lưu và mã hóa mật khẩu vào SQL Server
         var result = await _userManager.CreateAsync(user, model.Password);
 
         if (result.Succeeded)
         {
-            return Ok("Đăng ký thành công!");
+            return Ok("Đăng ký tài khoản thành công!");
         }
         return BadRequest(result.Errors);
     }
 
-    // 2. Chức năng Đăng nhập (Trả về JWT Token thực tế)
     /// <summary>
-    /// Đăng nhập hệ thống để lấy Token
+    /// Chức năng đăng nhập
     /// </summary>
-    
-    [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginModel model)
+    [HttpPost("login-direct")]
+    public async Task<IActionResult> LoginDirect([FromBody] LoginModel model)
     {
-        var user = await _userManager.FindByEmailAsync(model.Email);
-
-        if (user != null && await _userManager.CheckPasswordAsync(user, model.Password))
+        if (string.IsNullOrEmpty(model.Email) || string.IsNullOrEmpty(model.Password))
         {
-            var authClaims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, user.UserName!),
-                new Claim(ClaimTypes.Email, user.Email!),
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            };
-
-            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]!));
-
-            var token = new JwtSecurityToken(
-                issuer: _configuration["JWT:ValidIssuer"],
-                audience: _configuration["JWT:ValidAudience"],
-                expires: DateTime.Now.AddHours(3),
-                claims: authClaims,
-                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
-            );
-
-            return Ok(new
-            {
-                token = new JwtSecurityTokenHandler().WriteToken(token),
-                expiration = token.ValidTo,
-                fullName = user.FullName
-            });
+            return BadRequest("Vui lòng nhập đầy đủ Email và Mật khẩu.");
         }
-        return Unauthorized("Email hoặc mật khẩu không chính xác");
+
+        // 1. Tìm tài khoản trong Database SQL
+        var user = await _userManager.FindByEmailAsync(model.Email);
+        if (user == null)
+        {
+            return BadRequest("Tài khoản Email không tồn tại.");
+        }
+
+        // 2. Kiểm tra mật khẩu
+        var isPasswordValid = await _userManager.CheckPasswordAsync(user, model.Password);
+        if (!isPasswordValid)
+        {
+            return BadRequest("Mật khẩu không chính xác.");
+        }
+
+        // 3. ĐĂNG NHẬP THÀNH CÔNG: Trả thẳng thông tin người dùng ra, KHÔNG trả về Token nữa
+        return Ok(new
+        {
+            Message = "Đăng nhập thành công!",
+            UserId = user.Id,
+            Email = user.Email,
+            FullName = user.FullName
+        });
     }
 }
 
-// --- CẬP NHẬT MODEL Ở ĐÂY ĐỂ HẾT LỖI ---
+// --- ĐỊNH NGHĨA CÁC MODEL NHẬN DỮ LIỆU ---
 
 public class RegisterModel
 {

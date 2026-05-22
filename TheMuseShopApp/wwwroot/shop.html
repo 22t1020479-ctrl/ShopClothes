@@ -1,0 +1,429 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Muse Shop - Products</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf7f2;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar-menu {
+            background-color: #ffffff;
+            border-right: 1px solid #f0eae1;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .nav-link {
+            color: #555;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                color: #bd2a2a !important;
+                background-color: #fff1f1;
+                font-weight: 600;
+                border-radius: 6px;
+            }
+
+        .sub-cat-btn {
+            border-color: #e0dcd5;
+            color: #555;
+            background-color: transparent;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 6px 18px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+            .sub-cat-btn:hover, .sub-cat-btn.active {
+                background-color: #bd2a2a !important;
+                color: #ffffff !important;
+                border-color: #bd2a2a !important;
+            }
+
+        .filter-box {
+            background-color: #ffffff;
+            border: 1px solid #f0eae1;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-control {
+            border-radius: 4px;
+            border: 1px solid #e0dcd5;
+            font-size: 0.85rem;
+        }
+
+        .btn-filter {
+            background-color: #bd2a2a;
+            color: white;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: none;
+            width: 100%;
+            height: 38px;
+            letter-spacing: 1px;
+        }
+
+        .product-card {
+            background-color: #ffffff;
+            border: 1px solid #f0eae1;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            transition: transform 0.2s;
+        }
+
+            .product-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 15px rgba(0,0,0,0.04);
+            }
+
+        .prod-img-box {
+            width: 100%;
+            height: 280px;
+            background-color: #f7f7f7;
+        }
+
+        .prod-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .prod-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #222;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 767.98px) {
+            .sidebar-menu {
+                min-height: auto !important;
+                border-right: none !important;
+                border-bottom: 1px solid #f0eae1;
+                padding: 15px 10px !important;
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            }
+
+                .sidebar-menu .nav {
+                    flex-direction: row !important;
+                    overflow-x: auto;
+                    flex-wrap: nowrap;
+                }
+
+                .sidebar-menu .nav-item {
+                    margin-right: 5px;
+                    white-space: nowrap;
+                }
+
+            .sidebar-brand-box {
+                display: none;
+            }
+
+            .prod-img-box {
+                height: 180px;
+            }
+
+            .sub-cat-wrapper {
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+        }
+        .product-card .btn:hover {
+            background-color: #bd2a2a !important;
+            color: #ffffff !important;
+            border-color: #bd2a2a !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 sidebar-menu">
+                <div class="sidebar-brand-box" style="font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 600; color: #bd2a2a; font-style: italic; text-align: center; margin-bottom: 40px; line-height: 1.2;">
+                    <span>THE MUSE<br>SHOP</span>
+                </div>
+                <ul class="nav flex-column" id="mainMenu">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html"><i class="fas fa-home mr-1 mr-md-2"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="shop.html"><i class="fas fa-store mr-1 mr-md-2"></i>Shop All</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.html"><i class="fas fa-shopping-bag mr-1 mr-md-2"></i>Cart</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-history mr-1 mr-md-2"></i>Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#contact-target"><i class="fas fa-phone-alt mr-1 mr-md-2"></i>Contact</a>
+                    </li>
+                    <li class="nav-item" id="loginMenuItem">
+                        <a class="nav-link" href="login.html"><i class="fas fa-sign-in-alt mr-1 mr-md-2"></i>Login</a>
+                    </li>
+                    <li class="nav-item" id="logoutMenuItem" style="display: none;">
+                        <a class="nav-link" href="#" onclick="handleLogout(event)"><i class="fas fa-sign-out-alt mr-1 mr-md-2"></i>Logout</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-md-9 col-lg-10" style="padding: 0;">
+                <div style="background-color: #ffffff; border-bottom: 1px solid #f0eae1; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-family: 'Playfair Display', serif; font-style: italic; color: #bd2a2a; font-size: 0.85rem;">Every girl deserves to shine.</span>
+                    <div style="font-size: 0.8rem;">
+                        <span class="text-muted">Tài khoản:</span>
+                        <span class="font-weight-bold" id="topAccountName" style="color: #bd2a2a;">Khách vãng lai</span>
+                    </div>
+                </div>
+
+                <div class="main-content-area" style="padding: 30px;">
+                    <h5 class="font-weight-bold mb-3 text-uppercase" id="shopTitle" style="letter-spacing: 1px; color: #111; font-size: 1rem;">Shop All Products</h5>
+
+                    <div class="sub-cat-wrapper">
+                        <div class="d-flex mb-3" style="gap: 8px; border-bottom: 1px solid #f0eae1; padding-bottom: 12px;">
+                            <button class="btn btn-sm sub-cat-btn active" data-id="" onclick="filterBySubCategory(event, '', 'Shop All Products')">Tất cả</button>
+                            <button class="btn btn-sm sub-cat-btn" data-id="1" onclick="filterBySubCategory(event, '1', 'Shop All / Áo')">Áo (Tops)</button>
+                            <button class="btn btn-sm sub-cat-btn" data-id="2" onclick="filterBySubCategory(event, '2', 'Shop All / Quần')">Quần (Bottoms)</button>
+                            <button class="btn btn-sm sub-cat-btn" data-id="3" onclick="filterBySubCategory(event, '3', 'Shop All / Giày')">Giày (Shoes)</button>
+                        </div>
+                    </div>
+
+                    <div class="filter-box">
+                        <div class="row">
+                            <div class="col-6 col-md-3 mb-2">
+                                <label class="small font-weight-bold text-muted text-uppercase">Tìm tên</label>
+                                <input type="text" id="searchName" class="form-control" placeholder="Tên sản phẩm...">
+                            </div>
+                            <div class="col-6 col-md-3 mb-2">
+                                <label class="small font-weight-bold text-muted text-uppercase">Loại hàng</label>
+                                <select id="filterType" class="form-control">
+                                    <option value="">-- Tất cả --</option>
+                                    <option value="1">Áo (Tops)</option>
+                                    <option value="2">Quần (Bottoms)</option>
+                                    <option value="3">Giày (Shoes)</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-3 mb-3 mb-md-2">
+                                <label class="small font-weight-bold text-muted text-uppercase">Khoảng giá (đ)</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="number" id="priceFrom" class="form-control" placeholder="Từ...">
+                                    <span class="mx-1 text-muted">-</span>
+                                    <input type="number" id="priceTo" class="form-control" placeholder="Đến...">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3 align-self-end mb-2">
+                                <div class="d-flex" style="gap: 10px;">
+                                    <button class="btn-filter flex-grow-1 mb-0" onclick="fetchProducts()" style="height: 38px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
+                                        <i class="fas fa-filter mr-2"></i> LỌC
+                                    </button>
+                                    <button class="btn mb-0" onclick="clearFilters()" style="height: 38px; min-width: 70px; border: 1px solid #bd2a2a; color: #bd2a2a; background-color: #ffffff; font-size: 0.85rem; font-weight: 600; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">
+                                        <i class="fas fa-undo mr-1"></i> XÓA
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" id="productGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5014/api';
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Kiểm tra trạng thái đăng nhập
+            const token = localStorage.getItem("userToken");
+            const username = localStorage.getItem("username");
+            if (token && username) {
+                document.getElementById('topAccountName').innerText = username;
+                document.getElementById('loginMenuItem').style.display = 'none'; // Sửa lại đúng ID theo HTML của bạn
+                document.getElementById('logoutMenuItem').style.display = 'block';
+            }
+
+            // Đọc tham số danh mục từ trang chủ truyền qua URL (?cat=1)
+            const urlParams = new URLSearchParams(window.location.search);
+            const catParam = urlParams.get('cat');
+
+            if (catParam) {
+                // Nếu đi từ trang chủ sang và có chọn danh mục cụ thể (?cat=1, 2, 3) -> Lọc theo danh mục đó
+                document.getElementById('filterType').value = catParam;
+                syncCategoryButtons(catParam);
+            } else {
+                // Nếu bấm trực tiếp vào "Shop All" -> Ép chọn nút "Tất cả" và không lọc danh mục
+                document.getElementById('filterType').value = "";
+                syncCategoryButtons("");
+            }
+
+            // Gọi hàm tải danh sách sản phẩm ra màn hình
+            fetchProducts();
+        });
+
+        function syncCategoryButtons(catId) {
+            document.querySelectorAll('.sub-cat-btn').forEach(btn => {
+                if ((btn.getAttribute('data-id') || '') === catId) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            let txtTitle = "Shop All Products";
+            if (catId === '1') txtTitle = "Shop All / Áo";
+            if (catId === '2') txtTitle = "Shop All / Quần";
+            if (catId === '3') txtTitle = "Shop All / Giày";
+            document.getElementById('shopTitle').innerText = txtTitle;
+        }
+
+        function filterBySubCategory(e, catId, titleText) {
+            document.getElementById('filterType').value = catId;
+            document.getElementById('shopTitle').innerText = titleText;
+            document.querySelectorAll('.sub-cat-btn').forEach(btn => btn.classList.remove('active'));
+            if (e && e.target) e.target.classList.add('active');
+            fetchProducts();
+        }
+
+        async function fetchProducts() {
+            const name = document.getElementById('searchName').value.toLowerCase();
+            const type = document.getElementById('filterType').value;
+
+            const priceFromInput = document.getElementById('priceFrom');
+            const priceToInput = document.getElementById('priceTo');
+            const priceFrom = priceFromInput ? priceFromInput.value : "";
+            const priceTo = priceToInput ? priceToInput.value : "";
+
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '<div class="col-12 text-center my-4"><i class="fas fa-spinner fa-spin text-muted"></i> Đang tải danh sách...</div>';
+
+            try {
+                let response = await fetch(`${API_BASE_URL}/Products`);
+                if (!response.ok) throw new Error(`Server báo lỗi trạng thái: ${response.status}`);
+
+                let result = await response.json();
+                let products = Array.isArray(result) ? result : (result.data || result.items || Object.values(result).find(val => Array.isArray(val)) || []);
+
+                if (products.length === 0) {
+                    grid.innerHTML = '<div class="col-12 text-center text-muted my-5"><i class="fas fa-box-open mr-2"></i> Chưa có sản phẩm nào trong hệ thống!</div>';
+                    return;
+                }
+
+                // 1. Lọc theo tên
+                if (name) products = products.filter(p => (p.productName || p.name || "").toLowerCase().includes(name));
+
+                // 2. Lọc theo danh mục (Áo/Quần/Giày)
+                if (type) products = products.filter(p => p.categoryId == type);
+
+                // 3. Lọc theo khoảng giá
+                if (priceFrom) {
+                    products = products.filter(p => (p.price || p.Price || 0) >= parseFloat(priceFrom));
+                }
+                if (priceTo) {
+                    products = products.filter(p => (p.price || p.Price || 0) <= parseFloat(priceTo));
+                }
+
+                let html = "";
+                if (products.length === 0) {
+                    html = '<div class="col-12 text-center text-muted my-5">Không tìm thấy mặt hàng nào phù hợp với bộ lọc hiện tại.</div>';
+                } else {
+                    products.forEach(p => {
+                        let idSP = p.productId || p.id;
+                        let tenSP = p.productName || p.ProductName || p.name || p.Name || 'Sản phẩm chưa đặt tên';
+                        let giaSP = p.price || p.Price || 0;
+                        let anhSP = p.imagePath || p.ImagePath || p.imageUrl || p.ImageUrl || 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=400';
+
+                        html += `
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <div class="product-card" style="position: relative;">
+                                    <div class="prod-img-box">
+                                        <img src="${anhSP}" class="prod-img" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=400'">
+                                    </div>
+                                    <div class="p-2 text-center">
+                                        <div class="prod-title text-truncate">${tenSP}</div>
+                                        <div class="small text-danger font-weight-bold mt-1">${giaSP.toLocaleString()} đ</div>
+                                        
+                                        <button class="btn btn-sm btn-block mt-2" 
+                                                onclick="addToCart('${idSP}', '${tenSP.replace(/'/g, "\\'")}', ${giaSP}, '${anhSP}')"
+                                                style="border: 1px solid #111; background-color: #ffffff; color: #111; font-size: 0.75rem; font-weight: 600; border-radius: 4px; transition: all 0.2s;">
+                                            <i class="fas fa-shopping-cart mr-1"></i> THÊM GIỎ HÀNG
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                grid.innerHTML = html;
+            } catch (error) {
+                console.error("Lỗi nội bộ JS:", error);
+                grid.innerHTML = `<div class="col-12 text-center text-danger my-5"><i class="fas fa-exclamation-triangle mr-2"></i> Lỗi kết nối dữ liệu API hoặc lỗi xử lý code!</div>`;
+            }
+        }
+
+        function handleLogout(e) {
+            e.preventDefault();
+            if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                localStorage.removeItem("userToken");
+                localStorage.removeItem("username");
+                window.location.reload();
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('searchName').value = "";
+            document.getElementById('filterType').value = "";
+            document.getElementById('priceFrom').value = "";
+            document.getElementById('priceTo').value = "";
+
+            document.querySelectorAll('.sub-cat-btn').forEach(btn => btn.classList.remove('active'));
+            const allBtn = document.querySelector(".sub-cat-btn[data-id='']");
+            if (allBtn) allBtn.classList.add('active');
+
+            const shopTitle = document.getElementById('shopTitle');
+            if (shopTitle) shopTitle.innerText = "Shop All Products";
+
+            fetchProducts();
+        }
+
+        function addToCart(id, name, price, image) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const existingItem = cart.find(item => item.id === id);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: id,
+                    name: name,
+                    price: price,
+                    image: image,
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            alert(`Đã thêm "${name}" vào giỏ hàng thành công!`);
+        }
+    </script>
+</body>
+</html>

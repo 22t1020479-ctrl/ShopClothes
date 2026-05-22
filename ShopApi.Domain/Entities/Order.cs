@@ -1,23 +1,36 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ShopApi.Domain.Entities;
 
-namespace ShopApi.Domain.Entities
+namespace ShopApi.Domain.Entities;
+
+public class Order
 {
-    public class Order
-    {
-        [Key]
-        public int Id { get; set; }
+    [Key]
+    public int OrderId { get; set; }
 
-        [Required]
-        public string UserId { get; set; } = string.Empty; // ID người mua
+    // Liên kết với tài khoản người dùng (Kiểu string của IdentityUser)
+    [Required]
+    public string UserId { get; set; } = string.Empty;
 
-        public DateTime OrderDate { get; set; } = DateTime.Now; // Ngày đặt hàng
+    [Required]
+    public DateTime OrderDate { get; set; } = DateTime.Now;
 
-        [Required]
-        public decimal TotalAmount { get; set; } // Tổng tiền hóa đơn
+    [Required]
+    public decimal TotalAmount { get; set; }
 
-        public string Status { get; set; } = "Chờ xử lý"; // Trạng thái: Chờ xử lý, Đã giao, Hủy...
+    [Required]
+    [StringLength(500)]
+    public string ShippingAddress { get; set; } = string.Empty;
 
-        // Quan hệ: Một đơn hàng có nhiều chi tiết món đồ
-        public ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
-    }
+    [Required]
+    [StringLength(20)]
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    // Trạng thái đơn hàng (Ví dụ: Chờ xử lý, Đang giao, Đã hoàn thành, Đã hủy)
+    [Required]
+    [StringLength(50)]
+    public string Status { get; set; } = "Chờ xử lý";
+
+    // Quan hệ một - nhiều: Một đơn hàng sẽ có nhiều món đồ chi tiết bên trong
+    public ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
 }

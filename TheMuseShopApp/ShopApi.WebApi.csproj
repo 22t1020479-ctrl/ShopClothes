@@ -19,6 +19,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="wwwroot\index.html" />
+    <None Include="wwwroot\login.html" />
+    <None Include="wwwroot\register.html" />
+    <None Include="wwwroot\shop.html" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ShopApi.Application\ShopApi.Application.csproj" />
     <ProjectReference Include="..\ShopApi.Infrastructure\ShopApi.Infrastructure.csproj" />
   </ItemGroup>

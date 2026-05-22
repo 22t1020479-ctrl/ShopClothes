@@ -1,4 +1,4 @@
-﻿namespace TheMuseShopApp.Models
+﻿namespace ShopApi.WebApi.Models.DTOs
 {
     public class HangHoa
     {

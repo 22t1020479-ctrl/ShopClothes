@@ -1,0 +1,299 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng - SWEET CHILLING</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf7f2;
+            color: #333333;
+        }
+
+        .cart-header {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #111;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .cart-table {
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #f0eae1;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.01);
+        }
+
+            .cart-table th {
+                background-color: #fff1f1;
+                color: #bd2a2a;
+                border: none;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                font-weight: 600;
+            }
+
+        .cart-img {
+            width: 65px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .quantity-btn {
+            background: transparent;
+            border: 1px solid #e0dcd5;
+            padding: 2px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+            .quantity-btn:hover {
+                background-color: #bd2a2a;
+                color: #ffffff;
+                border-color: #bd2a2a;
+            }
+
+        .summary-box {
+            background: #ffffff;
+            border: 1px solid #f0eae1;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.01);
+        }
+
+        .btn-checkout {
+            background-color: #bd2a2a;
+            color: white;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: none;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+            .btn-checkout:hover {
+                background-color: #a12222;
+                color: white;
+            }
+
+        .btn-back {
+            color: #555;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+            .btn-back:hover {
+                color: #bd2a2a;
+                text-decoration: none;
+            }
+
+        .trash-icon {
+            color: #aaa;
+            transition: color 0.2s;
+        }
+
+            .trash-icon:hover {
+                color: #bd2a2a;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container py-5">
+        <div class="mb-4">
+            <a href="index.html" class="btn-back">
+                <i class="fas fa-arrow-left mr-2"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <h2 class="cart-header text-center">Your Shopping Cart</h2>
+
+        <div class="row mt-4">
+            <div class="col-lg-8 mb-4">
+                <div class="table-responsive cart-table">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 45%;">Sản phẩm</th>
+                                <th style="width: 15%;">Giá</th>
+                                <th style="width: 20%;" class="text-center">Số lượng</th>
+                                <th style="width: 15%;">Tổng</th>
+                                <th style="width: 5%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartItemsGrid">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="summary-box">
+                    <h5 class="font-weight-bold mb-4 text-uppercase" style="font-size: 0.85rem; letter-spacing: 1px; color: #111;">Tóm tắt đơn hàng</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Tạm tính:</span>
+                        <span class="font-weight-bold text-dark" id="subtotalPrice">0 đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted small">Phí vận chuyển:</span>
+                        <span class="text-success small font-weight-bold">Miễn phí</span>
+                    </div>
+                    <hr style="border-top: 1px solid #f0eae1;">
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="font-weight-bold" style="color: #111;">Thành tiền:</span>
+                        <span class="font-weight-bold text-danger" id="totalPrice" style="font-size: 1.25rem;">0 đ</span>
+                    </div>
+                    <button class="btn btn-block btn-checkout py-2.5 text-uppercase" onclick="processCheckout()">
+                        Tiến hành thanh toán
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Khi trang web load xong, tự động gọi hàm render hiển thị giỏ hàng
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCart();
+        });
+
+        // Hàm đọc dữ liệu từ localStorage và in ra màn hình
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const grid = document.getElementById('cartItemsGrid');
+
+            // Nếu giỏ hàng trống không có món nào
+            if (cart.length === 0) {
+                grid.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fas fa-shopping-basket fa-2x mb-3 d-block" style="color: #ccc;"></i>
+                            Giỏ hàng của bạn đang trống!
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('subtotalPrice').innerText = "0 đ";
+                document.getElementById('totalPrice').innerText = "0 đ";
+                return;
+            }
+
+            let html = "";
+            let totalCartPrice = 0;
+
+            // Duyệt qua từng sản phẩm trong giỏ hàng để cộng dồn tiền và tạo HTML
+            cart.forEach(item => {
+                let itemTotal = item.price * item.quantity;
+                totalCartPrice += itemTotal;
+
+                html += `
+                    <tr>
+                        <td class="align-middle">
+                            <div class="d-flex align-items-center">
+                                <img src="${item.image}" class="cart-img mr-3" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=400'">
+                                <span class="font-weight-bold text-dark text-truncate" style="font-size: 0.85rem; max-width: 180px;">${item.name}</span>
+                            </div>
+                        </td>
+                        <td class="align-middle small font-weight-bold text-muted">${item.price.toLocaleString()} đ</td>
+                        <td class="align-middle text-center">
+                            <div class="d-flex align-items-center justify-content-center" style="gap: 6px;">
+                                <button class="quantity-btn" onclick="updateQuantity('${item.id}', -1)">-</button>
+                                <span class="mx-1 font-weight-bold text-dark" style="font-size: 0.9rem; min-width: 20px;">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+                            </div>
+                        </td>
+                        <td class="align-middle text-danger font-weight-bold small">${itemTotal.toLocaleString()} đ</td>
+                        <td class="align-middle text-center">
+                            <a href="javascript:void(0)" class="trash-icon" onclick="removeItem('${item.id}')">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            grid.innerHTML = html;
+            // Cập nhật lại số tiền hiển thị ở bảng tóm tắt
+            document.getElementById('subtotalPrice').innerText = totalCartPrice.toLocaleString() + " đ";
+            document.getElementById('totalPrice').innerText = totalCartPrice.toLocaleString() + " đ";
+        }
+
+        // Hàm tăng hoặc giảm số lượng món hàng (+1 hoặc -1)
+        function updateQuantity(id, change) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let item = cart.find(p => p.id === id);
+
+            if (item) {
+                item.quantity += change;
+                // Nếu giảm số lượng về 0 thì tự động xóa món đó đi luôn
+                if (item.quantity <= 0) {
+                    cart = cart.filter(p => p.id !== id);
+                }
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart(); // Gọi lại hàm cập nhật giao diện ngay lập tức
+        }
+
+        // Hàm xóa hẳn một sản phẩm ra khỏi giỏ
+        function removeItem(id) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart = cart.filter(p => p.id !== id);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart(); // Cập nhật lại giao diện
+        }
+
+        // Hàm xử lý khi nhấn nút Thanh Toán
+        function processCheckout() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                alert("Giỏ hàng của bạn đang trống, không thể thanh toán!");
+                return;
+            }
+
+            if (!confirm("Bạn có chắc chắn muốn đặt hàng không?")) {
+                return;
+            }
+
+            // 1. Lấy danh sách đơn hàng cũ hoặc tạo mảng mới nếu chưa có
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+            // 2. Tính tổng tiền đơn hàng
+            let totalCartPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // 3. Tạo cấu trúc 1 đơn hàng mới
+            const newOrder = {
+                id: "MUSE-" + Math.floor(100000 + Math.random() * 900000), // Sinh mã đơn ngẫu nhiên dạng MUSE-123456
+                date: new Date().toLocaleString('vi-VN'), // Ngày giờ mua hàng
+                items: cart, // Chi tiết các món hàng mua
+                total: totalCartPrice,
+                status: "Chờ xử lý" // Trạng thái mặc định
+            };
+
+            // 4. Đẩy đơn hàng mới vào đầu danh sách và lưu lại
+            orders.unshift(newOrder);
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            // 5. Xóa sạch giỏ hàng sau khi đặt thành công
+            localStorage.removeItem('cart');
+
+            alert("🎉 Đặt hàng thành công! Mã đơn của bạn là: " + newOrder.id);
+
+            // Chuyển hướng người dùng sang trang quản lý đơn hàng
+            window.location.href = "orders.html";
+        }
+    </script>
+</body>
+</html>

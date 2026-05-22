@@ -4,77 +4,172 @@ using Microsoft.AspNetCore.Mvc;
 using ShopApi.Domain.Entities;
 using System.Security.Claims;
 
-[Route("api/[controller]")]
-[ApiController]
-[Authorize] // Bắt buộc phải đăng nhập mới dùng được
-public class AccountController : ControllerBase
+namespace ShopApi.WebApi.Controllers
 {
-    private readonly UserManager<ApplicationUser> _userManager; // ApplicationUser là class User của bạn
-
-    public AccountController(UserManager<ApplicationUser> userManager)
+    [Route("api/Accounts")] // Cố định đường dẫn là api/Accounts (có s) cho khớp Front-end
+    [ApiController]
+    public class AccountController : ControllerBase
     {
-        _userManager = userManager;
-    }
+        private readonly UserManager<ApplicationUser> _userManager;
 
-    // 1. Lấy thông tin cá nhân
-    [HttpGet("profile")]
-    public async Task<IActionResult> GetProfile()
-    {
-        // Lấy Id của người dùng từ các Claims trong Token
-        // Lưu ý: Identity tự động lưu Id vào ClaimTypes.NameIdentifier
-        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-        if (string.IsNullOrEmpty(userId))
+        public AccountController(UserManager<ApplicationUser> userManager)
         {
-            return Unauthorized("Không tìm thấy thông tin định danh trong Token. Vui lòng Login lại!");
+            _userManager = userManager;
         }
 
-        // Tìm user bằng Id
-        var user = await _userManager.FindByIdAsync(userId);
-
-        if (user == null)
+        // ==========================================
+        // 1. CHỨC NĂNG ĐĂNG KÝ (Không cần đăng nhập)
+        // ==========================================
+        [AllowAnonymous]
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] RegisterDto dto)
         {
-            return NotFound($"Tìm kiếm thất bại. Id trong Token ({userId}) không khớp với Id trong DB.");
+            if (dto == null) return BadRequest("Dữ liệu không hợp lệ.");
+
+            // Kiểm tra xem Username hoặc Email đã tồn tại chưa
+            var userExists = await _userManager.FindByNameAsync(dto.Username);
+            if (userExists != null) return BadRequest(new { message = "Tên tài khoản này đã tồn tại!" });
+
+            var emailExists = await _userManager.FindByEmailAsync(dto.Email);
+            if (emailExists != null) return BadRequest(new { message = "Email này đã được sử dụng!" });
+
+            // Tạo đối tượng User mới
+            var user = new ApplicationUser
+            {
+                UserName = dto.Username,
+                Email = dto.Email,
+                FullName = dto.Username // Tạm thời lấy trùng tên đăng nhập
+            };
+
+            // Tiến hành tạo tài khoản và mã hóa mật khẩu
+            var result = await _userManager.CreateAsync(user, dto.Password);
+
+            if (result.Succeeded)
+            {
+                return Ok(new { message = "Đăng ký tài khoản thành công!" });
+            }
+
+            // Nếu lỗi (ví dụ mật khẩu không đủ độ phức tạp), trả về lỗi của Identity
+            var firstError = result.Errors.FirstOrDefault()?.Description ?? "Đăng ký thất bại.";
+            return BadRequest(new { message = firstError });
         }
 
-        return Ok(new
+        // ==========================================
+        // 2. CHỨC NĂNG ĐĂNG NHẬP (Không cần đăng nhập)
+        // ==========================================
+        [AllowAnonymous]
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
-            user.Email,
-            user.FullName,
-            user.Address,
-            user.Province,
-            user.PhoneNumber
-        });
+            if (dto == null) return BadRequest("Dữ liệu không hợp lệ.");
+
+            // Tìm user theo Username
+            var user = await _userManager.FindByNameAsync(dto.Username);
+            if (user == null)
+            {
+                return BadRequest(new { message = "Tên đăng nhập hoặc mật khẩu không chính xác!" });
+            }
+
+            // Kiểm tra mật khẩu
+            var isPasswordValid = await _userManager.CheckPasswordAsync(user, dto.Password);
+            if (!isPasswordValid)
+            {
+                return BadRequest(new { message = "Tên đăng nhập hoặc mật khẩu không chính xác!" });
+            }
+
+            // ĐĂNG NHẬP THÀNH CÔNG -> Trả thông tin về cho Front-end lưu vào localStorage
+            // Lưu ý: Nếu bạn có dùng JWT Token, hãy tạo token ở đây rồi gán vào biến token
+            return Ok(new
+            {
+                message = "Đăng nhập thành công!",
+                username = user.UserName,
+                token = "fake-jwt-token-cho-den-khi-ban-viet-ham-tao-token"
+            });
+        }
+
+        // ==========================================
+        // 3. LẤY THÔNG TIN CÁ NHÂN (Bắt buộc Token)
+        // ==========================================
+        [Authorize]
+        [HttpGet("profile")]
+        public async Task<IActionResult> GetProfile()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId)) return Unauthorized("Vui lòng đăng nhập lại!");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null) return NotFound("Không tìm thấy người dùng.");
+
+            return Ok(new
+            {
+                user.Email,
+                user.FullName,
+                user.Address,
+                user.Province,
+                user.PhoneNumber
+            });
+        }
+
+        // ==========================================
+        // 4. CẬP NHẬT THÔNG TIN CÁ NHÂN (Bắt buộc Token)
+        // ==========================================
+        [Authorize]
+        [HttpPut("update-profile")]
+        public async Task<IActionResult> UpdateProfile([FromBody] UserUpdateDto dto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null) return NotFound();
+
+            user.FullName = dto.FullName;
+            user.Address = dto.Address;
+            user.Province = dto.Province;
+            user.PhoneNumber = dto.PhoneNumber;
+
+            var result = await _userManager.UpdateAsync(user);
+            return result.Succeeded ? Ok("Cập nhật thành công") : BadRequest(result.Errors);
+        }
+
+        // ==========================================
+        // 5. ĐỔI MẬT KHẨU (Bắt buộc Token)
+        // ==========================================
+        [Authorize]
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = await _userManager.FindByIdAsync(userId);
+
+            var result = await _userManager.ChangePasswordAsync(user, dto.OldPassword, dto.NewPassword);
+            return result.Succeeded ? Ok("Đổi mật khẩu thành công") : BadRequest(result.Errors);
+        }
     }
 
-    // 2. Cập nhật thông tin cá nhân
-    // Trong AccountController
-    [HttpPut("update-profile")]
-    public async Task<IActionResult> UpdateProfile(UserUpdateDto dto)
+    // --- Các class DTO bổ sung để nhận dữ liệu từ Front-end gửi lên ---
+    public class RegisterDto
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var user = await _userManager.FindByIdAsync(userId);
-
-        if (user == null) return NotFound();
-
-        user.FullName = dto.FullName;
-        user.Address = dto.Address;
-        user.Province = dto.Province;
-        user.PhoneNumber = dto.PhoneNumber; 
-        var result = await _userManager.UpdateAsync(user);
-        return result.Succeeded ? Ok("Cập nhật thành công") : BadRequest(result.Errors);
+        public string Username { get; set; }
+        public string Email { get; set; }
+        public string Password { get; set; }
     }
 
-    // 3. Đổi mật khẩu
-    [HttpPost("change-password")]
-    public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
+    public class LoginDto
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var user = await _userManager.FindByIdAsync(userId);
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
 
-        // Identity sẽ tự kiểm tra mật khẩu cũ có khớp không rồi mới đổi
-        var result = await _userManager.ChangePasswordAsync(user, dto.OldPassword, dto.NewPassword);
+    public class UserUpdateDto
+    {
+        public string FullName { get; set; }
+        public string Address { get; set; }
+        public string Province { get; set; }
+        public string PhoneNumber { get; set; }
+    }
 
-        return result.Succeeded ? Ok("Đổi mật khẩu thành công") : BadRequest(result.Errors);
+    public class ChangePasswordDto
+    {
+        public string OldPassword { get; set; }
+        public string NewPassword { get; set; }
     }
 }

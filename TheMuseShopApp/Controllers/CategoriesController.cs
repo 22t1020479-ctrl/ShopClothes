@@ -6,7 +6,6 @@ using ShopApi.Domain.Interfaces;
 namespace ShopApi.WebApi.Controllers;
 
 [Route("api/[controller]")]
-[Authorize]
 [ApiController]
 public class CategoriesController : ControllerBase
 {

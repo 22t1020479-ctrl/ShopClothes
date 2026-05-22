@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Muse Shop - Lịch Sử Đơn Hàng</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf7f2;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Sidebar Style y hệt các trang trước */
+        .sidebar-menu {
+            background-color: #ffffff;
+            border-right: 1px solid #f0eae1;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .nav-link {
+            color: #555;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                color: #bd2a2a !important;
+                background-color: #fff1f1;
+                font-weight: 600;
+                border-radius: 6px;
+            }
+
+        /* Orders Page Style */
+        .orders-header {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #111;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .order-card {
+            background: #ffffff;
+            border: 1px solid #f0eae1;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.01);
+            overflow: hidden;
+        }
+
+        .order-card-header {
+            background-color: #fff1f1;
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0eae1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-id {
+            font-weight: 700;
+            color: #bd2a2a;
+        }
+
+        .order-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background-color: #ffeeba;
+            color: #856404;
+        }
+
+        .order-item-img {
+            width: 50px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 sidebar-menu">
+                <div class="sidebar-brand-box" style="font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 600; color: #bd2a2a; font-style: italic; text-align: center; margin-bottom: 40px; line-height: 1.2;">
+                    <span>THE MUSE<br>SHOP</span>
+                </div>
+                <ul class="nav flex-column" id="mainMenu">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html"><i class="fas fa-home mr-1 mr-md-2"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="shop.html"><i class="fas fa-store mr-1 mr-md-2"></i>Shop All</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.html"><i class="fas fa-shopping-bag mr-1 mr-md-2"></i>Cart</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="orders.html"><i class="fas fa-history mr-1 mr-md-2"></i>Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#contact-target"><i class="fas fa-phone-alt mr-1 mr-md-2"></i>Contact</a>
+                    </li>
+                    <li class="nav-item" id="loginMenuItem">
+                        <a class="nav-link" href="login.html"><i class="fas fa-sign-in-alt mr-1 mr-md-2"></i>Login</a>
+                    </li>
+                    <li class="nav-item" id="logoutMenuItem" style="display: none;">
+                        <a class="nav-link" href="#" onclick="handleLogout(event)"><i class="fas fa-sign-out-alt mr-1 mr-md-2"></i>Logout</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-md-9 col-lg-10" style="padding: 0;">
+                <div style="background-color: #ffffff; border-bottom: 1px solid #f0eae1; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-family: 'Playfair Display', serif; font-style: italic; color: #bd2a2a; font-size: 0.85rem;">Every girl deserves to shine.</span>
+                    <div style="font-size: 0.8rem;">
+                        <span class="text-muted">Tài khoản:</span>
+                        <span class="font-weight-bold" id="topAccountName" style="color: #bd2a2a;">Khách vãng lai</span>
+                    </div>
+                </div>
+
+                <div class="main-content-area" style="padding: 40px 30px;">
+                    <h2 class="orders-header text-center">Your Order History</h2>
+
+                    <div class="row justify-content-center mt-4">
+                        <div class="col-lg-10" id="ordersListContainer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Kiểm tra trạng thái đăng nhập
+            const token = localStorage.getItem("userToken");
+            const username = localStorage.getItem("username");
+
+            if (token && username) {
+                document.getElementById('topAccountName').innerText = username;
+                document.getElementById('loginMenuItem').style.display = 'none';
+                document.getElementById('logoutMenuItem').style.display = 'block';
+            } else {
+                document.getElementById('topAccountName').innerText = "Khách vãng lai";
+            }
+
+            renderOrders();
+        });
+
+        // Hàm đọc mảng đơn hàng từ LocalStorage và đổ ra giao diện
+        function renderOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const container = document.getElementById('ordersListContainer');
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 text-muted" style="background: #fff; border: 1px solid #f0eae1; border-radius: 8px;">
+                        <i class="fas fa-box-open fa-3x mb-3 d-block" style="color: #ccc;"></i>
+                        Bạn chưa có đơn hàng nào!
+                    </div>
+                `;
+                return;
+            }
+
+            let html = "";
+
+            orders.forEach(order => {
+                // Tạo danh sách sản phẩm con nằm trong đơn hàng đó
+                let itemsHtml = "";
+                order.items.forEach(item => {
+                    itemsHtml += `
+                        <div class="d-flex align-items-center justify-content-between py-2" style="border-bottom: 1px dashed #f0eae1;">
+                            <div class="d-flex align-items-center">
+                                <img src="${item.image}" class="order-item-img mr-3" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=400'">
+                                <div>
+                                    <h6 class="mb-0 font-weight-bold text-dark small">${item.name}</h6>
+                                    <span class="text-muted small">Số lượng: ${item.quantity}</span>
+                                </div>
+                            </div>
+                            <span class="small font-weight-bold text-muted">${(item.price * item.quantity).toLocaleString()} đ</span>
+                        </div>
+                    `;
+                });
+
+                // Gộp tổng thể thành 1 card đơn hàng hoàn chỉnh
+                html += `
+                    <div class="order-card">
+                        <div class="order-card-header">
+                            <div>
+                                <span class="small text-muted">Mã đơn:</span>
+                                <span class="order-id mr-3">${order.id}</span>
+                                <span class="small text-muted">Ngày đặt: ${order.date}</span>
+                            </div>
+                            <span class="order-status">${order.status}</span>
+                        </div>
+                        <div class="p-3">
+                            ${itemsHtml}
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                                <span class="font-weight-bold text-dark small">Tổng thanh toán:</span>
+                                <span class="font-weight-bold text-danger" style="font-size: 1.1rem;">${order.total.toLocaleString()} đ</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function handleLogout(e) {
+            e.preventDefault();
+            if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                localStorage.removeItem("userToken");
+                localStorage.removeItem("username");
+                window.location.href = "index.html";
+            }
+        }
+    </script>
+</body>
+</html>
