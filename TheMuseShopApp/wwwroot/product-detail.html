@@ -1,0 +1,397 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Muse Shop - Chi tiết sản phẩm</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf7f2;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .back-link {
+            color: #666;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+            .back-link:hover {
+                color: #bd2a2a;
+                text-decoration: none;
+            }
+
+        .detail-container {
+            background: #ffffff;
+            border: 1px solid #f0eae1;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+            margin-bottom: 60px;
+        }
+
+        /* Khung ảnh */
+        .main-img-box {
+            width: 100%;
+            height: 500px;
+            background-color: #f7f7f7;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #f0eae1;
+        }
+
+            .main-img-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.3s ease;
+            }
+
+        .thumb-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .thumb-item {
+            width: 85px;
+            height: 95px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f7f7f7;
+        }
+
+            .thumb-item.active, .thumb-item:hover {
+                border-color: #bd2a2a;
+                transform: translateY(-2px);
+            }
+
+        /* Thông tin sản phẩm */
+        .prod-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #111;
+            line-height: 1.3;
+        }
+
+        .prod-meta {
+            font-size: 0.85rem;
+            color: #777;
+            border-bottom: 1px solid #f0eae1;
+            padding-bottom: 15px;
+        }
+
+            .prod-meta span b {
+                color: #111;
+            }
+
+        .tag-fashion {
+            background-color: #fff1f1;
+            color: #bd2a2a;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .price-box {
+            margin: 25px 0;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .current-price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #bd2a2a;
+        }
+
+        .badge-original {
+            font-size: 0.75rem;
+            background: #fdeaea;
+            color: #bd2a2a;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Bộ đếm số lượng */
+        .quantity-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+            text-uppercase: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quantity-group {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #e0dcd5;
+            border-radius: 4px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            background: none;
+            border: none;
+            width: 38px;
+            height: 38px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            .quantity-btn:hover {
+                background-color: #f7f5f0;
+            }
+
+        .quantity-input {
+            width: 50px;
+            height: 38px;
+            text-align: center;
+            border: none;
+            border-left: 1px solid #e0dcd5;
+            border-right: 1px solid #e0dcd5;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Nút thêm giỏ hàng */
+        .btn-add-cart {
+            background-color: #bd2a2a;
+            color: white;
+            border: none;
+            height: 48px;
+            padding: 0 35px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(189, 42, 42, 0.15);
+        }
+
+            .btn-add-cart:hover {
+                background-color: #a12222;
+                color: white;
+                transform: translateY(-1px);
+                box-shadow: 0 6px 18px rgba(189, 42, 42, 0.25);
+            }
+
+        /* Mô tả sản phẩm */
+        .desc-box {
+            margin-top: 35px;
+            border-top: 1px solid #f0eae1;
+            padding-top: 30px;
+        }
+
+        .desc-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 12px;
+        }
+
+        .desc-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container py-4">
+        <div class="mb-4">
+            <a href="shop.html" class="back-link">
+                <i class="fas fa-arrow-left mr-2"></i> Trở về cửa hàng
+            </a>
+        </div>
+
+        <div class="detail-container" id="productDetailContainer">
+            <div class="text-center py-5">
+                <i class="fas fa-spinner fa-spin fa-2x text-muted mb-2"></i>
+                <p class="text-muted small">Đang tải thông tin chi tiết sản phẩm...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cấu hình URL API khớp với dự án Backend của bạn
+        const API_URL = 'http://localhost:5014/api/Products';
+
+        // Biến toàn cục lưu giữ sản phẩm sau khi tải xong
+        let currentProduct = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get("id");
+
+            if (!id) {
+                document.getElementById("productDetailContainer").innerHTML = `
+                        <div class="text-center py-5 text-danger">
+                            <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
+                            <p>Không tìm thấy mã định danh sản phẩm hợp lệ!</p>
+                        </div>`;
+                return;
+            }
+
+            loadProductDetail(id);
+        });
+
+        // Tải chi tiết từ API C#
+        function loadProductDetail(productId) {
+            fetch(`${API_URL}/${productId}`)
+                .then(res => {
+                    if (!res.ok) throw new Error("Không lấy được dữ liệu từ API");
+                    return res.json();
+                })
+                .then(product => {
+                    currentProduct = product; // Gán dữ liệu
+                    renderDetail(product);
+                })
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById("productDetailContainer").innerHTML = `
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-unlink fa-2x mb-2"></i>
+                                <p>Lỗi kết nối API hệ thống hoặc sản phẩm không tồn tại.</p>
+                            </div>`;
+                });
+        }
+
+        // Render giao diện chuẩn chia cột Trái (Ảnh) - Phải (Thông tin)
+        function renderDetail(product) {
+            // Xử lý map trường dữ liệu linh hoạt (giảm thiểu rủi ro null trường)
+            let name = product.productName || product.name || 'Sản phẩm chưa đặt tên';
+            let price = product.price || 0;
+            let stock = product.quantity !== undefined ? product.quantity : 0;
+            let desc = product.description || "Sản phẩm hiện chưa có mô tả chi tiết từ nhà phân phối.";
+            let mainImg = product.imagePath || product.imageUrl || 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=400';
+
+            const container = document.getElementById("productDetailContainer");
+            container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6 mb-4 mb-md-0">
+                            <div class="main-img-box">
+                                <img id="mainProductImg" src="${mainImg}" onerror="this.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=400'">
+                            </div>
+                            <div class="thumb-wrapper">
+                                <img class="thumb-item active" src="${mainImg}" onclick="changeImage(this, '${mainImg}')">
+                                <img class="thumb-item" src="https://i.pinimg.com/1200x/8a/8b/bc/8a8bbc09b3d495963048931a9ef981e0.jpg" onclick="changeImage(this, this.src)">
+                                <img class="thumb-item" src="https://i.pinimg.com/1200x/2a/bd/77/2abd7748986267e97336b6b5bc34eb34.jpg" onclick="changeImage(this, this.src)">
+                                <img class="thumb-item" src="https://i.pinimg.com/736x/34/45/06/344506edff321c88d9b153ecd47aaf81.jpg" onclick="changeImage(this, this.src)">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 pl-md-5">
+                            <div class="mb-2">
+                                <span class="tag-fashion">The Muse Fashion</span>
+                            </div>
+                            <h1 class="prod-name mb-2">${name}</h1>
+
+                            <div class="prod-meta mb-3">
+                                <span class="mr-3">Đã bán: <b>12</b></span>
+                                <span>Số lượng tồn kho: <b>${stock}</b></span>
+                            </div>
+
+                            <div class="price-box">
+                                <span class="current-price">${price.toLocaleString('vi-VN')} đ</span>
+                                <span class="badge-original">Giá gốc</span>
+                            </div>
+
+                            <div class="my-2" style="font-size: 0.9rem; color: #555;">
+                                Nhà cung ứng: <span class="font-weight-bold text-dark">The Muse Shop</span>
+                            </div>
+
+                            <div class="action-box mt-4 pt-3" style="border-top: 1px solid #f0eae1;">
+                                <div class="d-flex align-items-center mb-4">
+                                    <span class="quantity-label mr-4">Số lượng</span>
+                                    <div class="quantity-group">
+                                        <button class="quantity-btn" onclick="updateQty(-1)"><i class="fas fa-minus text-muted"></i></button>
+                                        <input type="number" id="buyQuantity" class="quantity-input" value="1" min="1" readonly>
+                                        <button class="quantity-btn" onclick="updateQty(1)"><i class="fas fa-plus text-muted"></i></button>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-add-cart btn-block btn-lg" onclick="handleAddToCart()">
+                                    <i class="fas fa-shopping-bag mr-2"></i> THÊM VÀO GIỎ HÀNG
+                                </button>
+                            </div>
+
+                            <div class="desc-box">
+                                <h3 class="desc-title">Mô tả sản phẩm</h3>
+                                <div class="desc-text">${desc}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        }
+
+        // Logic đổi ảnh lớn mượt mà khi nhấn vào ảnh con
+        function changeImage(element, src) {
+            document.getElementById("mainProductImg").src = src;
+            document.querySelectorAll(".thumb-item").forEach(item => item.classList.remove("active"));
+            element.classList.add("active");
+        }
+
+        // Tăng giảm số lượng mua hàng bằng nút bấm
+        function updateQty(amount) {
+            const input = document.getElementById("buyQuantity");
+            let currentVal = parseInt(input.value) || 1;
+            currentVal += amount;
+            if (currentVal < 1) currentVal = 1;
+            input.value = currentVal;
+        }
+
+        // Đồng bộ lưu trữ sản phẩm vào LocalStorage hệ thống của bạn
+        function handleAddToCart() {
+            if (!currentProduct) return;
+
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let targetQty = parseInt(document.getElementById("buyQuantity").value) || 1;
+
+            let idSP = currentProduct.productId || currentProduct.id;
+            let tenSP = currentProduct.productName || currentProduct.name || 'Sản phẩm chưa đặt tên';
+            let giaSP = currentProduct.price || 0;
+            let anhSP = currentProduct.imagePath || currentProduct.imageUrl || '';
+
+            const existingItem = cart.find(item => item.id === idSP);
+
+            if (existingItem) {
+                existingItem.quantity += targetQty;
+            } else {
+                cart.push({
+                    id: idSP,
+                    name: tenSP,
+                    price: giaSP,
+                    image: anhSP,
+                    quantity: targetQty
+                });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            alert(`🎉 Đã thêm ${targetQty} sản phẩm "${tenSP}" vào giỏ hàng thành công!`);
+        }
+    </script>
+</body>
+</html>

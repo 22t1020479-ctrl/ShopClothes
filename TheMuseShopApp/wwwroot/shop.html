@@ -361,12 +361,17 @@
                                     <div class="p-2 text-center">
                                         <div class="prod-title text-truncate">${tenSP}</div>
                                         <div class="small text-danger font-weight-bold mt-1">${giaSP.toLocaleString()} đ</div>
-                                        
+                                        <a href="product-detail.html?id=${idSP}" 
+                                                class="btn btn-sm btn-block mt-2"
+                                                style="border: 1px solid #bd2a2a; background-color: #bd2a2a; color: white; font-size: 0.75rem; font-weight: 600; border-radius: 4px;">
+                                                <i class="fas fa-eye mr-1"></i> XEM CHI TIẾT
+                                        </a>
                                         <button class="btn btn-sm btn-block mt-2" 
                                                 onclick="addToCart('${idSP}', '${tenSP.replace(/'/g, "\\'")}', ${giaSP}, '${anhSP}')"
                                                 style="border: 1px solid #111; background-color: #ffffff; color: #111; font-size: 0.75rem; font-weight: 600; border-radius: 4px; transition: all 0.2s;">
                                             <i class="fas fa-shopping-cart mr-1"></i> THÊM GIỎ HÀNG
                                         </button>
+
                                     </div>
                                 </div>
                             </div>
